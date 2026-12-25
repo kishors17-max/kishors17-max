@@ -2,7 +2,7 @@
 import json, sys, time, datetime as dt, urllib.request
 from pathlib import Path
 A = Path(__file__).resolve().parent.parent / "assets"
-BG, EM, AM, VI, TX = "#120B1C", "#2BFFA3", "#FF9F1C", "#8B5CF6", "#F3EEFF"
+BG, EM, AM, VI, TX = "#0D1526", "#38BDF8", "#FBBF24", "#818CF8", "#F1F5F9"
 F = "font-family=\"'Segoe UI',Ubuntu,sans-serif\""
 BIG = "font-family=\"Impact,'Arial Black',sans-serif\""
 
@@ -12,24 +12,44 @@ def svg(name, h, body, css=""):
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important;opacity:1}}}}</style>
 <rect width="900" height="{h}" rx="18" fill="{BG}"/>{body}</svg>''', encoding="utf-8")
 
+def solid(cx, cy, r):
+    """A truly projected, rotating 3D icosahedron, drawn as animated edges."""
+    import math
+    g = (1+5**.5)/2
+    V = [p for a in (-1,1) for b in (-g,g) for p in ((0,a,b),(a,b,0),(b,0,a))]
+    E = [(i,j) for i in range(12) for j in range(i+1,12) if abs(math.dist(V[i],V[j])-2) < .01]
+    def pt(v, t):
+        x,y,z = v
+        x,z = x*math.cos(t)+z*math.sin(t), z*math.cos(t)-x*math.sin(t)
+        y,z = y*math.cos(.45)-z*math.sin(.45), y*math.sin(.45)+z*math.cos(.45)
+        k = r/1.9*5/(5-z)
+        return f"{cx+x*k:.0f} {cy+y*k:.0f}"
+    out = ""
+    for n,(i,j) in enumerate(E):
+        f = [f"M{pt(V[i],k*math.pi/18)}L{pt(V[j],k*math.pi/18)}" for k in range(37)]
+        out += f'<path d="{f[0]}" stroke="{[EM,VI][n%2]}" stroke-width="2" fill="none"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="{";".join(f)}"/></path>'
+    return out
+
 def hero():
-    css = """.r{transform-origin:730px 160px;animation:s 24s linear infinite}.b{animation-direction:reverse;animation-duration:14s}
-@keyframes s{to{transform:rotate(360deg)}}.c{animation:p 2.4s ease-in-out infinite}@keyframes p{50%{opacity:.35}}
-.e{animation:u 6s linear infinite;opacity:0}@keyframes u{15%{opacity:1}to{transform:translateY(-240px);opacity:0}}
-.w{opacity:0;animation:w 12s infinite}@keyframes w{3%,22%{opacity:1}25%,100%{opacity:0}}"""
-    b = f'''<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="450" spreadMethod="repeat">
-<stop stop-color="{EM}"/><stop offset=".5" stop-color="{AM}"/><stop offset="1" stop-color="{EM}"/>
-<animate attributeName="x1" values="0;450" dur="4s" repeatCount="indefinite"/>
-<animate attributeName="x2" values="450;900" dur="4s" repeatCount="indefinite"/></linearGradient></defs>'''
-    for i in range(18):
-        b += f'<circle class="e" style="animation-delay:{i*.7%6:.1f}s" cx="{30+i*97%840}" cy="{300-i%3*20}" r="{1.5+i%3}" fill="{AM if i%2 else EM}"/>'
-    for r, col, dash, cls in [(125,VI,"2 10","r"),(105,EM,"60 18 8 18","r b"),(82,AM,"28 12","r"),(58,EM,"4 6","r b")]:
-        b += f'<circle class="{cls}" cx="730" cy="160" r="{r}" fill="none" stroke="{col}" stroke-width="3" stroke-dasharray="{dash}"/>'
-    b += f'<path class="c" d="M730 118 766 160 730 202 694 160Z" fill="{EM}"/>'
-    b += f'<text x="50" y="150" {BIG} font-size="86" letter-spacing="4" fill="url(#g)">KISHOR S</text>'
-    b += f'<text x="53" y="198" {F} font-size="23" fill="{TX}">AI and machine learning developer</text>'
-    for i, t in enumerate(["Building AI assistants with NLP","Teaching cameras to see","Wiring ESP32 wearables","Shipping mobile and web apps"]):
-        b += f'<text class="w" style="animation-delay:{i*3}s" x="53" y="240" {F} font-size="20" font-weight="700" fill="{AM}">{t}</text>'
+    import math
+    css = """.sp{animation:d 6s ease-in-out infinite}@keyframes d{0%,100%{transform:translateY(-55px)}45%,65%{transform:translateY(0)}}
+.web{stroke-dasharray:400;animation:w 6s ease-out infinite}@keyframes w{0%{stroke-dashoffset:400}30%,100%{stroke-dashoffset:0}}"""
+    b = ""
+    for ox, sx in ((0,1),(900,-1)):
+        ang = [0,22,45,68,90]
+        P = lambda a,r: f"{ox+sx*r*math.cos(math.radians(a)):.0f} {r*math.sin(math.radians(a)):.0f}"
+        d = "".join(f"M{ox} 0L{P(a,150)}" for a in ang)
+        for r in (40,75,110,145):
+            d += f"M{P(0,r)}" + "".join(f"Q{P(a-11,r*.86)} {P(a,r)}" for a in ang[1:])
+        b += f'<path class="web" d="{d}" fill="none" stroke="{TX}" stroke-opacity=".35"/>'
+    b += solid(735, 180, 105)
+    for i in range(7, 0, -1):
+        b += f'<text x="{60+i}" y="{185+i}" {BIG} font-size="80" letter-spacing="3" fill="#1E3A8A">KISHOR S</text>'
+    b += f'<text x="60" y="185" {BIG} font-size="80" letter-spacing="3" fill="{TX}">KISHOR S</text>'
+    b += f'<text x="62" y="232" {F} font-size="22" fill="{EM}">AI and machine learning developer</text>'
+    b += f'<text x="62" y="264" {F} font-size="16" fill="{TX}">Computer vision, NLP, mobile apps and IoT</text>'
+    legs = "".join(f"M450 88q{s*22} {dy-14} {s*30} {dy+8}" for s in (-1,1) for dy in (-10,0,10,18))
+    b += f'<g class="sp"><path d="M450 -60V76" stroke="{TX}"/><path d="{legs}" fill="none" stroke="{EM}" stroke-width="3" stroke-linecap="round"/><circle cx="450" cy="92" r="16" fill="{EM}"/><circle cx="450" cy="78" r="9" fill="{VI}"/><circle cx="446" cy="96" r="4" fill="{BG}"/><circle cx="456" cy="96" r="4" fill="{BG}"/></g>'
     svg("hero.svg", 320, b, css)
 
 def skills():
@@ -51,25 +71,6 @@ def skills():
             x += w+9; n += 1
         y += 54
     svg("skills.svg", y+10, b, ".k{animation:k 5s ease-in-out infinite}@keyframes k{8%{opacity:.3}16%{opacity:1}}")
-
-def scenes():
-    css = """.a{animation:a 4s ease-in-out infinite}.z{animation:z 4s ease-in-out infinite}
-@keyframes a{45%,55%{transform:translateX(70px)}}@keyframes z{45%,55%{transform:translateX(-70px)}}
-.h{opacity:0;animation:h 4s infinite}@keyframes h{44%,58%{opacity:0}47%,53%{opacity:1}}"""
-    # Original fighters: a molten crystal golem against a sky serpent
-    b = f'<g class="a"><path d="M150 70 205 95 220 150 190 160 205 225 170 225 155 180 135 225 100 225 112 160 80 150 95 95Z" fill="{AM}"/><path d="M150 108 168 132 150 158 132 132Z" fill="{BG}"/></g>'
-    b += f'<g class="z" fill="none" stroke="{EM}" stroke-linecap="round"><path stroke-width="24" d="M830 225C700 230 850 150 760 135S760 60 700 95"/><path stroke-width="6" d="M715 82 735 45M730 90 772 68"/><circle cx="702" cy="96" r="7" fill="{TX}"/></g>'
-    b += f'<g class="h"><path d="M450 40 470 105 540 80 490 135 565 165 482 160 505 230 450 172 395 230 418 160 335 165 410 135 360 80 430 105Z" fill="{TX}"/><path d="M225 135 330 120 310 145 420 135M690 100 590 135 615 145 480 135" fill="none" stroke="{VI}" stroke-width="7"/></g>'
-    svg("duel.svg", 260, b, css)
-    # Original night scene: a doorway of light in a pine forest
-    b = f'<circle cx="760" cy="55" r="28" fill="{TX}"/><ellipse class="d" cx="450" cy="150" rx="48" ry="82" fill="{VI}"/><ellipse class="d" cx="450" cy="150" rx="26" ry="60" fill="{EM}"/>'
-    for i in range(14):
-        x = 20 + i*66 + (60 if i >= 7 else 0)
-        t = 70 + i*37 % 60
-        b += f'<path d="M{x} {t} {x+38} 240 {x-38} 240Z" fill="#05030A"/>'
-    for i in range(16):
-        b += f'<circle class="f" style="animation-delay:{i*.4:.1f}s" cx="{330+i*53%250}" cy="{80+i*31%140}" r="3" fill="{AM}"/>'
-    svg("night.svg", 240, b, ".d{animation:d 3s ease-in-out infinite}@keyframes d{50%{opacity:.4}}.f{animation:f 5s ease-in-out infinite}@keyframes f{50%{transform:translate(18px,-26px);opacity:.2}}")
 
 def streaks(cal, today):
     days = sorted({dt.datetime.fromtimestamp(int(t), dt.timezone.utc).date() for t, c in cal.items() if c})
@@ -105,4 +106,4 @@ submitStatsGlobal{acSubmissionNum{difficulty count}}}}"""
 if sys.argv[1:] == ["leetcode"]:
     leetcode()
 else:
-    hero(); skills(); scenes(); card([(l, "–") for l in LABELS], "Run the workflow once to load your numbers")
+    hero(); skills(); card([(l, "–") for l in LABELS], "Run the workflow once to load your numbers")

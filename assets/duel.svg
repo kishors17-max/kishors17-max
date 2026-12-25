@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260">
-<style>.a{animation:a 4s ease-in-out infinite}.z{animation:z 4s ease-in-out infinite}
-@keyframes a{45%,55%{transform:translateX(70px)}}@keyframes z{45%,55%{transform:translateX(-70px)}}
-.h{opacity:0;animation:h 4s infinite}@keyframes h{44%,58%{opacity:0}47%,53%{opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1}}</style>
-<rect width="900" height="260" rx="18" fill="#120B1C"/><g class="a"><path d="M150 70 205 95 220 150 190 160 205 225 170 225 155 180 135 225 100 225 112 160 80 150 95 95Z" fill="#FF9F1C"/><path d="M150 108 168 132 150 158 132 132Z" fill="#120B1C"/></g><g class="z" fill="none" stroke="#2BFFA3" stroke-linecap="round"><path stroke-width="24" d="M830 225C700 230 850 150 760 135S760 60 700 95"/><path stroke-width="6" d="M715 82 735 45M730 90 772 68"/><circle cx="702" cy="96" r="7" fill="#F3EEFF"/></g><g class="h"><path d="M450 40 470 105 540 80 490 135 565 165 482 160 505 230 450 172 395 230 418 160 335 165 410 135 360 80 430 105Z" fill="#F3EEFF"/><path d="M225 135 330 120 310 145 420 135M690 100 590 135 615 145 480 135" fill="none" stroke="#8B5CF6" stroke-width="7"/></g></svg>
